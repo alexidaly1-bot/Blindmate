@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>BlindMate — multi-point colour identifier</title>
+<meta name="description" content="Photograph anything and BlindMate names its colours, with HEX, RGB, HSL, CMYK and the closest Pantone. Built for people who can't trust their eyes on colour.">
+<meta name="theme-color" content="#0F7E7C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BlindMate">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app">
+
+<!-- ================= HOME ================= -->
+<section class="view on" id="v-home">
+  <div class="bar"><div style="width:38px"></div><h1>&nbsp;</h1>
+    <button class="iconbtn ghost" id="b-about" aria-label="About">&#9432;</button></div>
+  <div class="scroll">
+    <div class="brandwrap">
+      <div class="logo"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+      <h2>BlindMate</h2><p>Pick &middot; Analyse &middot; Name</p>
+    </div>
+    <button class="bigbtn" id="b-upload"><span class="ic">&#128247;</span><span>Choose Photo<small>Analyses the moment it opens</small></span></button>
+    <button class="bigbtn alt" id="b-camera"><span class="ic">&#128248;</span><span>Take Photo<small>Shoot the fabric right now</small></span></button>
+    <input type="file" id="f-up" accept="image/*" hidden>
+    <input type="file" id="f-cam" accept="image/*" capture="environment" hidden>
+    <button class="bigbtn alt" id="b-install" style="display:none"><span class="ic">&#11015;</span><span>Install BlindMate<small>Add it to your home screen, works offline</small></span></button>
+    <div class="secthead"><h3>Recent</h3></div>
+    <div class="card" id="recent-box"><div class="empty">No photos yet. Load one and BlindMate will pull the colours out automatically.</div></div>
+    <div class="secthead"><h3>How it works</h3></div>
+    <div class="card" style="padding:14px 16px">
+      <div class="row" style="padding:9px 0;border:0"><div class="sw rd" style="background:var(--teal-l);display:flex;align-items:center;justify-content:center;font-size:17px">1</div>
+        <div class="rowtxt"><b>Auto-detect</b><span style="font-family:inherit;font-size:12px">Colours are read as soon as the image opens</span></div></div>
+      <div class="row" style="padding:9px 0;border:0"><div class="sw rd" style="background:var(--accent-l);display:flex;align-items:center;justify-content:center;font-size:17px">2</div>
+        <div class="rowtxt"><b>Multi-point pick</b><span style="font-family:inherit;font-size:12px">3&ndash;8 points per item for a true match</span></div></div>
+      <div class="row" style="padding:9px 0;border:0"><div class="sw rd" style="background:#F2EAD8;display:flex;align-items:center;justify-content:center;font-size:17px">3</div>
+        <div class="rowtxt"><b>Drag to combine</b><span style="font-family:inherit;font-size:12px">Move points, get the averaged colour live</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ANALYSIS ================= -->
+<section class="view" id="v-scan">
+  <div class="bar"><button class="iconbtn" id="b-back1">&#8592;</button><h1>Colour Analysis</h1>
+    <button class="iconbtn" id="b-redo" aria-label="Re-analyse">&#8635;</button></div>
+  <div class="scroll">
+    <div class="stage" id="stage1">
+      <img id="img1" alt="Your photo">
+      <div class="hint bottom" id="hint1">Tap any marker to open it</div>
+      <div class="loadwrap" id="load1"><div class="spin"></div><b>Reading colours&hellip;</b><span>Finding the main colours in your photo</span></div>
+    </div>
+    <div class="secthead"><h3>Detected colours</h3><a id="b-newitem">+ New item</a></div>
+    <div class="card"><div class="rowlist" id="detected"></div></div>
+    <p class="note" style="padding:0 2px">Tap a colour to open it, then drag its points onto the exact threads or panels you want averaged.</p>
+  </div>
+</section>
+
+<!-- ================= ITEM DETAIL ================= -->
+<section class="view" id="v-item">
+  <div class="bar"><button class="iconbtn" id="b-back2">&#8592;</button><h1 id="itemtitle">Item</h1>
+    <button class="iconbtn" id="b-del">&#128465;</button></div>
+  <div class="scroll">
+    <div class="stage" id="stage2">
+      <img id="img2" alt="Your photo">
+      <svg class="hull" id="hull" preserveAspectRatio="none"><polygon id="hullpoly" points=""></polygon></svg>
+      <div class="hint bottom" id="hint2">Drag the points &middot; tap the photo to add one</div>
+    </div>
+
+    <div class="sheet">
+      <input class="lbl" id="itemlabel" placeholder="Name this item (e.g. Sofa fabric)" maxlength="40" style="margin-bottom:14px">
+      <div class="bigswatch"><div class="dot" id="d-dot"></div>
+        <div><h2 id="d-name">&mdash;</h2><p id="d-sub">&mdash;</p></div></div>
+      <div class="codes" id="d-codes"></div>
+      <div class="toggle"><b>Show average of all points</b><div class="sw2 on" id="t-avg"><i></i></div></div>
+      <div class="chips" id="chips"></div>
+      <div class="btnrow">
+        <button class="btn sec" id="b-rmpt">Remove point</button>
+        <button class="btn" id="b-save">Save to palette</button>
+      </div>
+      <p class="note">Pantone shown is the <b>closest approximate match</b> in sRGB &mdash; always confirm against a physical swatch book before ordering fabric.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PALETTE ================= -->
+<section class="view" id="v-pal">
+  <div class="bar"><div style="width:38px"></div><h1>My Palette</h1>
+    <button class="iconbtn" id="b-clear">&#128465;</button></div>
+  <div class="scroll">
+    <div class="card"><div class="rowlist" id="pallist"></div></div>
+    <div class="btnrow"><button class="btn sec" id="b-copyall">Copy all</button><button class="btn" id="b-export">Export CSV</button></div>
+  </div>
+</section>
+
+<!-- ================= LEARN ================= -->
+<section class="view" id="v-learn">
+  <div class="bar"><div style="width:38px"></div><h1>Tools</h1><div style="width:38px"></div></div>
+  <div class="scroll">
+    <div class="tabs"><button class="on" data-t="har">Harmonies</button><button data-t="con">Contrasts</button></div>
+    <div class="card" style="padding:14px 16px" id="toolbox"></div>
+    <p class="note" style="padding:0 2px">Built from the last colour you opened. Handy for choosing a piping, thread or contrast cushion that won't fight the main fabric.</p>
+  </div>
+</section>
+
+<nav class="nav">
+  <button class="on" data-v="v-home"><span class="ni">&#8962;</span>Home</button>
+  <button data-v="v-scan"><span class="ni">&#9673;</span>Analyse</button>
+  <button data-v="v-pal"><span class="ni">&#9634;</span>Palette</button>
+  <button data-v="v-learn"><span class="ni">&#9881;</span>Tools</button>
+</nav>
+<div class="toast" id="toast"></div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/colour.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
