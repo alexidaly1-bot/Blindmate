@@ -37,13 +37,16 @@ const Art=(()=>{
   function roles(cols,shift){
     let hx=[...new Set(cols.map(p=>p.hex))];
     if(hx.length<2)hx.push('#FFFFFF','#1B2328');
-    const byL=[...hx].sort((a,b)=>lum(b)-lum(a));
-    const bg=byL[0],dark=byL[byL.length-1];
+    const n=shift||0,byL=[...hx].sort((a,b)=>lum(b)-lum(a));
+    const bg=byL[n%byL.length];                                   // wall / screen background changes every shuffle
+    const dark=lum(bg)>.4?byL[byL.length-1]:byL[0];               // contrast colour for text and trim
     let rest=hx.filter(h=>h!==bg&&h!==dark).sort((a,b)=>sat(b)-sat(a));
     if(!rest.length)rest=[mix(bg,dark,.5)];
-    for(let i=0;i<(shift||0)%rest.length;i++)rest.push(rest.shift());
+    for(let i=0;i<n%rest.length;i++)rest.push(rest.shift());
     const g=i=>rest[i%rest.length];
-    return {bg,dark,a:g(0),b:g(1),c:g(2),d:g(3),soft:mix(bg,g(0),.18),mid:mix(bg,dark,.35)};
+    let floor=mix(g(4),dark,.25);
+    if(Math.abs(lum(floor)-lum(bg))<.08)floor=mix(dark,bg,.4);
+    return {bg,dark,a:g(0),b:g(1),c:g(2),d:g(3),floor,soft:mix(bg,g(0),.18),mid:mix(bg,dark,.35)};
   }
 
   /* ---- UI mockup: a phone screen ---- */
@@ -77,7 +80,7 @@ const Art=(()=>{
   /* ---- room mockup: flat illustration of a living room ---- */
   function room(cols,shift){
     const R=roles(cols,shift),W=1500,H=1100,cv=mk(W,H),c=cv.getContext('2d');
-    const wall=R.bg,floor=mix(R.dark,R.bg,.35),sofa=R.a,cush=[R.b,R.c,R.d];
+    const wall=R.bg,floor=R.floor,sofa=R.a,cush=[R.b,R.c,R.d];
     c.fillStyle=wall;c.fillRect(0,0,W,760);
     c.fillStyle=mix(wall,R.dark,.08);c.fillRect(0,690,W,70);           // skirting
     c.fillStyle=floor;c.fillRect(0,760,W,340);
