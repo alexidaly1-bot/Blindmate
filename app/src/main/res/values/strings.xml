@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Ride Fare Estimator</string>
+    <string name="widget_small_name">Fare – small</string>
+    <string name="widget_medium_name">Fare – medium</string>
+    <string name="widget_large_name">Fare – large</string>
+    <string name="widget_desc">Check Uber and DiDi estimates without opening the app.</string>
+</resources>
