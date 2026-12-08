@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'app.blindmate'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'app.blindmate'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    sourceSets { main { assets.srcDirs = ['src/main/assets'] } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.11.0' }
+// Copy the web app from the repo root into the APK's assets before every build
+tasks.register('copyWeb', Copy) {
+    from('../..') { include 'index.html', 'css/**', 'js/**', 'icons/**', 'manifest.webmanifest', 'sw.js' }
+    into 'src/main/assets'
+}
+preBuild.dependsOn 'copyWeb'
