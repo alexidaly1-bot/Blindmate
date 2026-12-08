@@ -1,8 +1,8 @@
 /* BlindMate service worker — offline-first for the app shell */
-const CACHE = 'blindmate-v1';
+const CACHE = 'blindmate-v2';
 const SHELL = [
   './', './index.html', './css/styles.css',
-  './js/data.js', './js/colour.js', './js/app.js',
+  './js/data.js', './js/colour.js', './js/art.js', './js/app.js',
   './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'
 ];

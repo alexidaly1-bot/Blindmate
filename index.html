@@ -61,6 +61,7 @@
     </div>
     <div class="secthead"><h3>Detected colours</h3><a id="b-newitem">+ New item</a></div>
     <div class="card"><div class="rowlist" id="detected"></div></div>
+    <div class="btnrow" style="margin-top:12px"><button class="btn" id="b-saveall">Save all to palette</button></div>
     <p class="note" style="padding:0 2px">Tap a colour to open it, then drag its points onto the exact threads or panels you want averaged.</p>
   </div>
 </section>
@@ -99,6 +100,20 @@
   <div class="scroll">
     <div class="card"><div class="rowlist" id="pallist"></div></div>
     <div class="btnrow"><button class="btn sec" id="b-copyall">Copy all</button><button class="btn" id="b-export">Export CSV</button></div>
+    <div class="btnrow"><button class="btn sec" id="b-palimg">Save as image</button><button class="btn sec" id="b-palprint">Print</button></div>
+    <div class="btnrow"><button class="btn" id="b-design">Design ideas from my colours</button></div>
+  </div>
+</section>
+
+<!-- ================= DESIGN IDEAS ================= -->
+<section class="view" id="v-art">
+  <div class="bar"><button class="iconbtn" id="b-backart">&#8592;</button><h1>Design ideas</h1><div style="width:38px"></div></div>
+  <div class="scroll">
+    <div class="tabs"><button class="on" data-a="room">Room</button><button data-a="ui">Phone app</button></div>
+    <div class="card" style="padding:8px"><canvas id="artcv" style="width:100%;border-radius:12px;display:block"></canvas></div>
+    <div class="btnrow"><button class="btn sec" id="b-shuffle">Shuffle colours</button><button class="btn sec" id="b-artshare">Share</button></div>
+    <div class="btnrow"><button class="btn" id="b-artsave">Save image</button><button class="btn sec" id="b-artprint">Print</button></div>
+    <p class="note">A quick mock-up drawn on your phone from your palette. It shows how the colours sit together, it is not a photo-real render.</p>
   </div>
 </section>
 
@@ -122,6 +137,7 @@
 </div>
 <script src="js/data.js"></script>
 <script src="js/colour.js"></script>
+<script src="js/art.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

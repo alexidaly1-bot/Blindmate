@@ -331,8 +331,8 @@ function renderTools(mode){
       `<p class="note" style="margin-top:2px">Text on this colour reads best as <b>${c.hsl[2]>55?'dark':'light'}</b>.</p>`;
   }
 }
-[...document.querySelectorAll('.tabs button')].forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+[...document.querySelectorAll('#v-learn .tabs button')].forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#v-learn .tabs button').forEach(x=>x.classList.remove('on'));
   b.classList.add('on'); renderTools(b.dataset.t);
 });
 
@@ -341,7 +341,7 @@ function go(v){
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='v-pal')renderPal();
-  if(v==='v-learn')renderTools(document.querySelector('.tabs button.on').dataset.t);
+  if(v==='v-learn')renderTools(document.querySelector('#v-learn .tabs button.on').dataset.t);
   if(v==='v-item')setTimeout(drawHull,60);
   document.querySelector('#'+v+' .scroll').scrollTop=0;
 }
@@ -353,6 +353,7 @@ $('b-about').onclick=()=>toast('BlindMate · multi-point colour ID');
 window.addEventListener('resize',()=>{if(S.active!=null)drawHull();});
 async function saveCsv(csv){
   const name='blindmate-palette.csv';
+  if(window.BlindMateApp){BlindMateApp.saveFile(btoa(unescape(encodeURIComponent(csv))),name,'text/csv');return;}
   try{
     const dl = window.claude && claude.use ? await claude.use('downloads') : null;
     if(dl){ await dl.save({filename:name,data:csv}); toast('CSV saved'); return; }
@@ -364,6 +365,58 @@ async function saveCsv(csv){
     toast('CSV downloaded');
   }catch(e){ copy(csv); }
 }
+/* ---- save all detected colours ---- */
+$('b-saveall').onclick=()=>{
+  if(!S.items.length){toast('Nothing detected yet');return;}
+  let n=0;
+  S.items.slice().reverse().forEach(it=>{
+    const c=it.info,label=it.label||c.name;
+    if(S.pal.some(p=>p.hex===c.hex&&p.label===label))return;
+    S.pal.unshift({label,name:c.name,hex:c.hex,rgb:[Math.round(c.r),Math.round(c.g),Math.round(c.b)],
+      hsl:c.hsl,cmyk:c.cmyk,pantone:c.pantone,pts:it.pts.length,when:Date.now()});n++;
+  });
+  store('blindmate_pal',S.pal);renderPal();
+  toast(n?('Saved '+n+' colours to palette'):'Already in your palette');
+};
+
+/* ---- output: save / share / print an image ---- */
+const b64of=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(blob);});
+async function outImage(cv,name,mode){
+  const blob=await Art.toBlob(cv);
+  if(window.BlindMateApp){
+    const b=await b64of(blob);
+    if(mode==='print')BlindMateApp.printImage(b,name);
+    else if(mode==='share')BlindMateApp.shareFile(b,name,'image/png');
+    else BlindMateApp.saveFile(b,name,'image/png');
+    return;
+  }
+  const url=URL.createObjectURL(blob);
+  if(mode==='print'){const w=window.open('');if(w){w.document.write('<img src="'+url+'" style="width:100%" onload="print()">');}return;}
+  if(mode==='share'&&navigator.canShare){const f=new File([blob],name,{type:'image/png'});if(navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return;}}
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Image saved');
+}
+function palCols(){const seen=new Set();return S.pal.filter(p=>!seen.has(p.hex)&&seen.add(p.hex));}
+function needPal(){if(!S.pal.length){toast('Save some colours first');return true;}return false;}
+$('b-palimg').onclick=()=>{if(needPal())return;outImage(Art.sheet(S.pal,'My colour palette'),'blindmate-palette.png','save');};
+$('b-palprint').onclick=()=>{if(needPal())return;outImage(Art.sheet(S.pal,'My colour palette'),'blindmate-palette.png','print');};
+
+/* ---- design ideas ---- */
+const A={kind:'room',shift:0,cv:null};
+function drawArt(){
+  const cols=palCols().slice(0,8);
+  A.cv=Art[A.kind](cols,A.shift);
+  const v=$('artcv');v.width=A.cv.width;v.height=A.cv.height;v.getContext('2d').drawImage(A.cv,0,0);
+}
+$('b-design').onclick=()=>{if(needPal())return;go('v-art');drawArt();};
+$('b-backart').onclick=()=>go('v-pal');
+document.querySelectorAll('#v-art .tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#v-art .tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  A.kind=b.dataset.a;drawArt();
+});
+$('b-shuffle').onclick=()=>{A.shift++;drawArt();};
+$('b-artsave').onclick=()=>outImage(A.cv,'blindmate-'+A.kind+'.png','save');
+$('b-artshare').onclick=()=>outImage(A.cv,'blindmate-'+A.kind+'.png','share');
+$('b-artprint').onclick=()=>outImage(A.cv,'blindmate-'+A.kind+'.png','print');
 renderPal();
 function fadeHints(){setTimeout(()=>{$('hint1').classList.add('off');$('hint2').classList.add('off');},5000);}
 function showHints(){$('hint1').classList.remove('off');$('hint2').classList.remove('off');fadeHints();}
