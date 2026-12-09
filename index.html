@@ -56,13 +56,18 @@
   <div class="scroll">
     <div class="stage" id="stage1">
       <img id="img1" alt="Your photo">
-      <div class="hint bottom" id="hint1">Tap any marker to open it</div>
+      <svg class="hull" id="lines" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+      <div class="hint bottom" id="hint1">Drag dots to pick the exact spot &middot; tap a bubble for colour schemes</div>
       <div class="loadwrap" id="load1"><div class="spin"></div><b>Reading colours&hellip;</b><span>Finding the main colours in your photo</span></div>
     </div>
     <div class="secthead"><h3>Detected colours</h3><a id="b-newitem">+ New item</a></div>
     <div class="card"><div class="rowlist" id="detected"></div></div>
     <div class="btnrow" style="margin-top:12px"><button class="btn" id="b-saveall">Save all to palette</button></div>
-    <p class="note" style="padding:0 2px">Tap a colour to open it, then drag its points onto the exact threads or panels you want averaged.</p>
+    <div class="secthead"><h3 id="sch-title">Colour scheme</h3><a id="b-finetune">Fine-tune points</a></div>
+    <div class="modes" id="modes"></div>
+    <div class="schemebox" id="scheme"></div>
+    <div class="btnrow"><button class="btn sec" id="b-schsave">Save scheme</button><button class="btn" id="b-schdesign">Design ideas</button></div>
+    <p class="note" style="padding:0 2px">Drag any dot on the photo onto the exact spot you want. Drag a bubble to move its label out of the way. Tap a bubble or a colour in the list to build a scheme from it.</p>
   </div>
 </section>
 
